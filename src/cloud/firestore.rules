@@ -1,0 +1,51 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function id(x) { return x is string && x.size() <= 500 && x.matches('[^/]+') && !(x in ['.', '..']); }
+    function positive(x) { return x is number && x > 0 && x < 9007199254740991; }
+    function count(x) { return x is int && x > 0 && x <= 9007199254740991; }
+    function date(x) { return x is string && x.matches('[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])'); }
+    function sex(x) { return x == null || x in ['male','female']; }
+    function profile(d) {
+      return d.keys().hasOnly(['locale','sex','birthYear','radar'])
+        && d.locale in ['cs','en','de'] && sex(d.sex)
+        && (d.birthYear == null || (d.birthYear is int && d.birthYear >= 1900 && d.birthYear <= request.time.year()))
+        && d.radar is list && d.radar.size() >= 3 && d.radar.toSet().size() == d.radar.size()
+        && id(d.radar[0]) && id(d.radar[1]) && id(d.radar[2]);
+    }
+    function exercise(d) {
+      return d.keys().hasOnly(['id','name','mode','goal','parentId','archived']) && (!('archived' in d) || d.archived is bool)
+        && d.name is string && d.name.size() > 0 && d.name.size() <= 250
+        && d.mode in ['weight','reps','weightedBody','time','distance']
+        && (!('goal' in d) || positive(d.goal))
+        && (!('parentId' in d) || (id(d.parentId) && d.parentId != d.id));
+    }
+    function entry(d) {
+      return d.keys().hasOnly(['id','exerciseId','date','createdAt','sets','reps','kg','rpe','seconds','metres','bodyKg','sex','standardVersion']) && (!('standardVersion' in d) || id(d.standardVersion))
+        && id(d.exerciseId) && (d.date == null || date(d.date))
+        && d.createdAt is int && d.createdAt >= 0 && d.createdAt <= 8640000000000000
+        && count(d.sets) && sex(d.sex) && (d.bodyKg == null || positive(d.bodyKg))
+        && (d.rpe == null || d.rpe in [1,1.5,2,2.5,3,3.5,4,4.5,5,5.5,6,6.5,7,7.5,8,8.5,9,9.5,10])
+        && ((count(d.reps) && d.seconds == null && d.metres == null
+          && (d.kg == null || (d.kg is number && math.abs(d.kg) < 9007199254740991))
+          && (!(d.exerciseId in ['bench','squat','deadlift']) || positive(d.kg)))
+          || (!(d.exerciseId in ['bench','squat','deadlift']) && d.reps == null && d.kg == null
+            && ((positive(d.seconds) && d.metres == null) || (positive(d.metres) && d.seconds == null))));
+    }
+    match /users/{uid} {
+      function owner() { return request.auth != null && request.auth.uid == uid; }
+      allow get, delete: if owner();
+      allow create, update: if owner() && profile(request.resource.data);
+      match /{kind}/{key} {
+        function valid(d) {
+          return id(key) && d.id == key && (
+            (kind == 'weights' && d.keys().hasOnly(['id','date','kg']) && date(d.date) && positive(d.kg))
+            || (kind == 'exercises' && exercise(d))
+            || (kind == 'entries' && entry(d)));
+        }
+        allow read, delete: if owner() && kind in ['weights','exercises','entries'];
+        allow create, update: if owner() && valid(request.resource.data);
+      }
+    }
+  }
+}

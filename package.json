@@ -1,1 +1,30 @@
-{"name":"kilo","private":true,"version":"0.1.0","type":"module","scripts":{"dev":"vite","build":"tsc --noEmit && vite build","test":"vitest run","verify":"npm test && npm run build","preview":"vite preview"},"dependencies":{"react":"^19","react-dom":"^19","firebase":"^12"},"devDependencies":{"@types/react":"^19","@types/react-dom":"^19","typescript":"^5.9","vite":"^7","vitest":"^4","vite-plugin-pwa":"^1"}}
+{
+  "name": "kilo",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "test:mobile": "playwright test",
+    "build:emulator": "vite build --mode emulator",
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "test": "vitest run",
+    "verify": "npm test && npm run build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "firebase": "^12",
+    "react": "^19",
+    "react-dom": "^19"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.0",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "prettier": "^3.10.3",
+    "typescript": "^5.9",
+    "vite": "^7",
+    "vite-plugin-pwa": "^1",
+    "vitest": "^4"
+  }
+}
