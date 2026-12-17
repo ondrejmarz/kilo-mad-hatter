@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { previewTxt, confirmTxt, exportTxt, exportCsv, exportJson, previewRestore } from './transfer'
-import { merge, builtins, type Store } from './integration'
+import { merge, builtins, standardVersion, type Store } from './integration'
 import { translator, type Key } from './ui/data'
 import type { Locale } from './model'
 import type { createCloud, State } from './cloud'
@@ -74,7 +74,10 @@ export function Transfer({
                   .sort((a, b) => b.date.localeCompare(a.date))[0]?.kg ?? null)
             const added = confirmTxt(preview, selected, () => ({ date, bodyKg, sex: profile.sex }))
             const now = Date.now()
-            added.forEach((v, i) => (v.createdAt = now - added.length + i))
+            added.forEach((v, i) => {
+              v.createdAt = now - added.length + i
+              v.standardVersion = standardVersion
+            })
             save({ ...data, entries: [...entries, ...added] })
           }
           close()

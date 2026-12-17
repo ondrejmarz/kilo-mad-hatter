@@ -21,5 +21,8 @@ firebase emulators:exec --config src/cloud/firebase.json --only firestore,auth -
 npm run build
 ```
 
-## Před vydáním
-Produkční tabulky lig zatím chybějí. Bez ověřených standardů zůstane radar bez ligových bodů. Výpočty e1RM, osobní rekordy, total a vlastní cíle fungují samostatně. Katalog v src/integration.ts přijímá verzované standardy. Při doplnění tabulek připni verzi také importovaným zápisům a stanov pravidla pro starší data. Otestuj instalaci, offline restart, přihlašování a zálohu na skutečných telefonech iOS a Android. Produkční PWA vyžaduje HTTPS.
+## Standardy
+[Strength Level](https://strengthlevel.com/strength-standards) · verze sl-2026-12-17. Pro 12 cviků jsou zahrnuty tabulky podle tělesné hmotnosti a pohlaví. Kliky, shyby a dipy hodnotíme podle opakování. Ostatní cviky podle e1RM. Leg press odpovídá variantě sled leg press. Hranice pod jedno opakování je uložena jako nula. Při shodě nulových hranic se přeskočí prázdný interval. Záznamy bez verze zůstávají na první verzi.
+
+## Nasazení
+Po nastavení VITE_FIREBASE_CONFIG v .env.local spusť firebase deploy --only firestore:rules,hosting --project kilo-mad-hatter. Před nasazením Firebase Hosting vždy sestaví aplikaci znovu.

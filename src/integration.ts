@@ -4,7 +4,10 @@ import type { Data } from './transfer'
 import type { KiloProps } from './ui'
 import { translator } from './ui/data'
 
-export const catalog: Catalog = { tables: [], versionFor: (e) => e.standardVersion }
+import { tables } from './strength/standards'
+export const standardVersion = 'sl-2026-12-17'
+// Pre-release records without a version always use the first snapshot.
+export const catalog: Catalog = { tables, versionFor: (e) => e.standardVersion ?? 'sl-2026-12-17' }
 export const builtins: Exercise[] = [...core, ...optional].map((id) => ({
   id,
   name: translator('en')(id),
@@ -70,9 +73,7 @@ export function change(d: Store, c: Parameters<KiloProps['onChange']>[0]): Store
       return { ...d, entries: d.entries.filter((x) => x.id !== c.id) }
     case 'entry': {
       const old = d.entries.find((x) => x.id === c.id)
-      const version = catalog.tables.find(
-        (t) => t.exerciseId === c.value.exerciseId && t.sex === c.value.sex,
-      )?.version
+      const version = standardVersion
       const entry: Entry = {
         ...(!old && version ? { standardVersion: version } : {}),
         ...old,

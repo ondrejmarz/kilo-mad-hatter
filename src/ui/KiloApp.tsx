@@ -187,6 +187,16 @@ export function KiloApp(p: KiloProps) {
                 : t('missing') + ' · ' + t('sex') + ' / ' + t('body'))}
           </div>
           <div className="ku-card">
+            <small>
+              <a
+                style={{ color: 'inherit' }}
+                href="https://strengthlevel.com/strength-standards"
+                target="_blank"
+                rel="noreferrer"
+              >
+                Strength Level ↗
+              </a>
+            </small>{' '}
             <Radar locale={locale} axes={axes.map((k) => ({ name: name(k), ...stats.exercises[k] }))} />
             <details>
               <summary>{t('axes')}</summary>

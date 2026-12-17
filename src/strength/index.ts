@@ -26,7 +26,7 @@ export function rank(value: number, t: Thresholds) {
   if (
     !Number.isFinite(value) ||
     t.length !== 5 ||
-    t.some((x, i) => !Number.isFinite(x) || (i > 0 && x <= t[i - 1]))
+    t.some((x, i) => !Number.isFinite(x) || (i > 0 && x < t[i - 1]) || (x === t[i - 1] && x !== 0))
   )
     throw new RangeError('Invalid score or thresholds')
   if (value < t[0]) {
